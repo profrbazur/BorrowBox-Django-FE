@@ -44,27 +44,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewGenderBadge = document.getElementById("viewGenderBadge");
   const viewStatusBadge = document.getElementById("viewStatusBadge");
   const viewRoleBadge = document.getElementById("viewRoleBadge");
-
   const viewFirstName = document.getElementById("viewFirstName");
   const viewLastName = document.getElementById("viewLastName");
   const viewMiddleInitial = document.getElementById("viewMiddleInitial");
   const viewBirthdate = document.getElementById("viewBirthdate");
   const viewGenderText = document.getElementById("viewGenderText");
-
   const viewCollege = document.getElementById("viewCollege");
   const viewDepartment = document.getElementById("viewDepartment");
   const viewCourse = document.getElementById("viewCourse");
   const viewRoleText = document.getElementById("viewRoleText");
   const viewStatusText = document.getElementById("viewStatusText");
-
   const viewEmail = document.getElementById("viewEmail");
   const viewPhone = document.getElementById("viewPhone");
-
   const viewRegionCode = document.getElementById("viewRegionCode");
   const viewProvinceCode = document.getElementById("viewProvinceCode");
   const viewCityCode = document.getElementById("viewCityCode");
   const viewBarangayCode = document.getElementById("viewBarangayCode");
   const viewStreetAddress = document.getElementById("viewStreetAddress");
+
+  const editStudentModal = document.getElementById("editStudentModal");
+  const closeEditStudentModal = document.getElementById("closeEditStudentModal");
+  const cancelEditStudent = document.getElementById("cancelEditStudent");
+  const editStudentForm = document.getElementById("editStudentForm");
+  const editStudentMessage = document.getElementById("editStudentMessage");
+  const updateStudentButton = document.getElementById("updateStudentButton");
+
+  const editStudentId = document.getElementById("edit_student_id");
+  const editStudentNumber = document.getElementById("edit_student_number");
+  const editLastName = document.getElementById("edit_last_name");
+  const editFirstName = document.getElementById("edit_first_name");
+  const editMiddleInitial = document.getElementById("edit_middle_initial");
+  const editBirthdate = document.getElementById("edit_birthdate");
+  const editGender = document.getElementById("edit_gender");
+  const editEmail = document.getElementById("edit_email");
+  const editPhone = document.getElementById("edit_phone");
+  const editPhoto = document.getElementById("edit_photo");
+  const editStreetAddress = document.getElementById("edit_street_address");
+
+  const editModalCollege = document.getElementById("edit_modalCollege");
+  const editModalDepartment = document.getElementById("edit_modalDepartment");
+  const editCourse = document.getElementById("edit_course");
+
+  const editRegionCode = document.getElementById("edit_region_code");
+  const editProvinceCode = document.getElementById("edit_province_code");
+  const editCityCode = document.getElementById("edit_city_municipality_code");
+  const editBarangayCode = document.getElementById("edit_barangay_code");
+  const editProvinceHint = document.getElementById("editProvinceHint");
 
   function getInitials(firstName = "", lastName = "") {
     const first = firstName.charAt(0).toUpperCase();
@@ -82,29 +107,29 @@ document.addEventListener("DOMContentLoaded", () => {
     return "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300";
   }
 
-  function showFormMessage(message, type = "success") {
-    addStudentMessage.className = "rounded-lg px-4 py-3 text-sm";
-    addStudentMessage.classList.remove("hidden");
+  function showFormMessage(container, message, type = "success") {
+    container.className = "rounded-lg px-4 py-3 text-sm";
+    container.classList.remove("hidden");
 
     if (type === "error") {
-      addStudentMessage.classList.add("bg-red-100", "text-red-700", "border", "border-red-200");
+      container.classList.add("bg-red-100", "text-red-700", "border", "border-red-200");
     } else {
-      addStudentMessage.classList.add("bg-emerald-100", "text-emerald-700", "border", "border-emerald-200");
+      container.classList.add("bg-emerald-100", "text-emerald-700", "border", "border-emerald-200");
     }
 
-    addStudentMessage.textContent = message;
+    container.textContent = message;
   }
 
-  function clearFormMessage() {
-    addStudentMessage.classList.add("hidden");
-    addStudentMessage.textContent = "";
+  function clearFormMessage(container) {
+    container.classList.add("hidden");
+    container.textContent = "";
   }
 
   function openModal() {
     addStudentModal.classList.remove("hidden");
     addStudentModal.classList.add("flex");
     document.body.classList.add("overflow-hidden");
-    clearFormMessage();
+    clearFormMessage(addStudentMessage);
   }
 
   function closeModal() {
@@ -112,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     addStudentModal.classList.remove("flex");
     document.body.classList.remove("overflow-hidden");
     addStudentForm.reset();
-    clearFormMessage();
+    clearFormMessage(addStudentMessage);
     resetAcademicDropdowns();
     resetPsgcDropdowns();
   }
@@ -127,6 +152,23 @@ document.addEventListener("DOMContentLoaded", () => {
     viewStudentModal.classList.add("hidden");
     viewStudentModal.classList.remove("flex");
     document.body.classList.remove("overflow-hidden");
+  }
+
+  function openEditModal() {
+    editStudentModal.classList.remove("hidden");
+    editStudentModal.classList.add("flex");
+    document.body.classList.add("overflow-hidden");
+    clearFormMessage(editStudentMessage);
+  }
+
+  function closeEditModal() {
+    editStudentModal.classList.add("hidden");
+    editStudentModal.classList.remove("flex");
+    document.body.classList.remove("overflow-hidden");
+    editStudentForm.reset();
+    clearFormMessage(editStudentMessage);
+    resetEditAcademicDropdowns();
+    resetEditPsgcDropdowns();
   }
 
   function populateFilters(students) {
@@ -147,9 +189,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function populateModalColleges() {
     modalCollege.innerHTML = `<option value="">Select college</option>`;
+    editModalCollege.innerHTML = `<option value="">Select college</option>`;
 
     allColleges.forEach(college => {
       modalCollege.innerHTML += `<option value="${college.id}">${college.college_name}</option>`;
+      editModalCollege.innerHTML += `<option value="${college.id}">${college.college_name}</option>`;
     });
   }
 
@@ -196,12 +240,65 @@ document.addEventListener("DOMContentLoaded", () => {
     courseSelect.disabled = false;
   }
 
+  function populateEditDepartments(collegeId) {
+    editModalDepartment.innerHTML = `<option value="">Select department</option>`;
+    editModalDepartment.disabled = true;
+
+    editCourse.innerHTML = `<option value="">Select department first</option>`;
+    editCourse.disabled = true;
+
+    if (!collegeId) {
+      editModalDepartment.innerHTML = `<option value="">Select college first</option>`;
+      return [];
+    }
+
+    const filteredDepartments = allDepartments.filter(
+      department => String(department.college) === String(collegeId)
+    );
+
+    filteredDepartments.forEach(department => {
+      editModalDepartment.innerHTML += `<option value="${department.id}">${department.department_name}</option>`;
+    });
+
+    editModalDepartment.disabled = false;
+    return filteredDepartments;
+  }
+
+  function populateEditCourses(departmentId) {
+    editCourse.innerHTML = `<option value="">Select course</option>`;
+    editCourse.disabled = true;
+
+    if (!departmentId) {
+      editCourse.innerHTML = `<option value="">Select department first</option>`;
+      return [];
+    }
+
+    const filteredCourses = allCourses.filter(
+      course => String(course.department) === String(departmentId)
+    );
+
+    filteredCourses.forEach(course => {
+      editCourse.innerHTML += `<option value="${course.id}">${course.course_name}</option>`;
+    });
+
+    editCourse.disabled = false;
+    return filteredCourses;
+  }
+
   function resetAcademicDropdowns() {
     modalCollege.value = "";
     modalDepartment.innerHTML = `<option value="">Select college first</option>`;
     modalDepartment.disabled = true;
     courseSelect.innerHTML = `<option value="">Select department first</option>`;
     courseSelect.disabled = true;
+  }
+
+  function resetEditAcademicDropdowns() {
+    editModalCollege.value = "";
+    editModalDepartment.innerHTML = `<option value="">Select college first</option>`;
+    editModalDepartment.disabled = true;
+    editCourse.innerHTML = `<option value="">Select department first</option>`;
+    editCourse.disabled = true;
   }
 
   function resetPsgcDropdowns() {
@@ -215,6 +312,19 @@ document.addEventListener("DOMContentLoaded", () => {
     barangaySelect.disabled = true;
 
     provinceHint.classList.add("hidden");
+  }
+
+  function resetEditPsgcDropdowns() {
+    editProvinceCode.innerHTML = `<option value="">Select region first</option>`;
+    editProvinceCode.disabled = true;
+
+    editCityCode.innerHTML = `<option value="">Select region or province first</option>`;
+    editCityCode.disabled = true;
+
+    editBarangayCode.innerHTML = `<option value="">Select city/municipality first</option>`;
+    editBarangayCode.disabled = true;
+
+    editProvinceHint.classList.add("hidden");
   }
 
   function sortRegionsWithNcrFirst(regions) {
@@ -290,7 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <button class="view-student-btn p-2 text-slate-400 hover:text-primary transition-colors" title="View" data-student-id="${student.id}">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
-              <button class="p-2 text-slate-400 hover:text-blue-500 transition-colors" title="Edit">
+              <button class="edit-student-btn p-2 text-slate-400 hover:text-blue-500 transition-colors" title="Edit" data-student-id="${student.id}">
                 <span class="material-symbols-outlined">edit</span>
               </button>
               <button class="p-2 text-slate-400 hover:text-red-500 transition-colors" title="Delete">
@@ -305,6 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
     studentsSummary.innerHTML = `Showing <span class="font-semibold">${students.length}</span> student${students.length > 1 ? "s" : ""}`;
 
     bindViewButtons();
+    bindEditButtons();
   }
 
   function fillViewModal(student) {
@@ -364,6 +475,178 @@ document.addEventListener("DOMContentLoaded", () => {
 
         fillViewModal(selectedStudent);
         openViewModal();
+      });
+    });
+  }
+
+  async function loadEditCitiesForRegion(regionCode, selectedCityCode = "") {
+    resetEditPsgcDropdowns();
+
+    if (!regionCode) return;
+
+    if (regionCode === "130000000") {
+      editProvinceCode.innerHTML = `<option value="">No province for NCR</option>`;
+      editProvinceCode.disabled = true;
+      editProvinceHint.classList.remove("hidden");
+
+      editCityCode.innerHTML = `<option value="">Loading cities/municipalities...</option>`;
+      editCityCode.disabled = false;
+
+      const response = await fetch(`${PSGC_API_BASE_URL}/regions/${regionCode}/cities-municipalities/`);
+      const cities = await response.json();
+
+      editCityCode.innerHTML = `<option value="">Select city/municipality</option>`;
+      cities.sort((a, b) => a.name.localeCompare(b.name)).forEach(city => {
+        editCityCode.innerHTML += `<option value="${city.code}">${city.name}</option>`;
+      });
+
+      if (selectedCityCode) {
+        editCityCode.value = selectedCityCode;
+      }
+
+      return true;
+    }
+
+    return false;
+  }
+
+  async function loadEditProvinces(regionCode, selectedProvinceCode = "") {
+    resetEditPsgcDropdowns();
+
+    if (!regionCode) return;
+
+    if (regionCode === "130000000") {
+      return;
+    }
+
+    editProvinceHint.classList.add("hidden");
+    editProvinceCode.disabled = false;
+    editProvinceCode.innerHTML = `<option value="">Loading provinces...</option>`;
+
+    const response = await fetch(`${PSGC_API_BASE_URL}/regions/${regionCode}/provinces/`);
+    const provinces = await response.json();
+
+    editProvinceCode.innerHTML = `<option value="">Select province</option>`;
+    provinces.sort((a, b) => a.name.localeCompare(b.name)).forEach(province => {
+      editProvinceCode.innerHTML += `<option value="${province.code}">${province.name}</option>`;
+    });
+
+    if (selectedProvinceCode) {
+      editProvinceCode.value = selectedProvinceCode;
+    }
+  }
+
+  async function loadEditCitiesFromProvince(provinceCode, selectedCityCode = "") {
+    editCityCode.innerHTML = `<option value="">Select province first</option>`;
+    editCityCode.disabled = true;
+    editBarangayCode.innerHTML = `<option value="">Select city/municipality first</option>`;
+    editBarangayCode.disabled = true;
+
+    if (!provinceCode) return;
+
+    editCityCode.disabled = false;
+    editCityCode.innerHTML = `<option value="">Loading cities/municipalities...</option>`;
+
+    const response = await fetch(`${PSGC_API_BASE_URL}/provinces/${provinceCode}/cities-municipalities/`);
+    const cities = await response.json();
+
+    editCityCode.innerHTML = `<option value="">Select city/municipality</option>`;
+    cities.sort((a, b) => a.name.localeCompare(b.name)).forEach(city => {
+      editCityCode.innerHTML += `<option value="${city.code}">${city.name}</option>`;
+    });
+
+    if (selectedCityCode) {
+      editCityCode.value = selectedCityCode;
+    }
+  }
+
+  async function loadEditBarangays(cityCode, selectedBarangayCode = "") {
+    editBarangayCode.innerHTML = `<option value="">Select city/municipality first</option>`;
+    editBarangayCode.disabled = true;
+
+    if (!cityCode) return;
+
+    editBarangayCode.disabled = false;
+    editBarangayCode.innerHTML = `<option value="">Loading barangays...</option>`;
+
+    const response = await fetch(`${PSGC_API_BASE_URL}/cities-municipalities/${cityCode}/barangays/`);
+    const barangays = await response.json();
+
+    editBarangayCode.innerHTML = `<option value="">Select barangay</option>`;
+    barangays.sort((a, b) => a.name.localeCompare(b.name)).forEach(barangay => {
+      editBarangayCode.innerHTML += `<option value="${barangay.code}">${barangay.name}</option>`;
+    });
+
+    if (selectedBarangayCode) {
+      editBarangayCode.value = selectedBarangayCode;
+    }
+  }
+
+  async function fillEditModal(student) {
+    editStudentId.value = student.id;
+    editStudentNumber.value = student.student_number ?? "";
+    editLastName.value = student.last_name ?? "";
+    editFirstName.value = student.first_name ?? "";
+    editMiddleInitial.value = student.middle_initial ?? "";
+    editBirthdate.value = student.birthdate ?? "";
+    editGender.value = student.gender ?? "";
+    editEmail.value = student.email ?? "";
+    editPhone.value = student.phone ?? "";
+    editStreetAddress.value = student.street_address ?? "";
+
+    const selectedCourse = allCourses.find(course => course.id === student.course);
+    let selectedDepartment = null;
+    let selectedCollegeId = "";
+
+    if (selectedCourse) {
+      selectedDepartment = allDepartments.find(department => department.id === selectedCourse.department);
+      if (selectedDepartment) {
+        selectedCollegeId = selectedDepartment.college;
+      }
+    }
+
+    editModalCollege.value = selectedCollegeId ? String(selectedCollegeId) : "";
+    populateEditDepartments(selectedCollegeId);
+
+    if (selectedDepartment) {
+      editModalDepartment.value = String(selectedDepartment.id);
+      populateEditCourses(selectedDepartment.id);
+    }
+
+    if (student.course) {
+      editCourse.value = String(student.course);
+    }
+
+    editRegionCode.value = student.region_code ?? "";
+
+    if (student.region_code === "130000000") {
+      await loadEditCitiesForRegion(student.region_code, student.city_municipality_code ?? "");
+      if (student.city_municipality_code) {
+        await loadEditBarangays(student.city_municipality_code, student.barangay_code ?? "");
+      }
+    } else {
+      await loadEditProvinces(student.region_code ?? "", student.province_code ?? "");
+      if (student.province_code) {
+        await loadEditCitiesFromProvince(student.province_code, student.city_municipality_code ?? "");
+      }
+      if (student.city_municipality_code) {
+        await loadEditBarangays(student.city_municipality_code, student.barangay_code ?? "");
+      }
+    }
+  }
+
+  function bindEditButtons() {
+    const editButtons = document.querySelectorAll(".edit-student-btn");
+
+    editButtons.forEach(button => {
+      button.addEventListener("click", async () => {
+        const studentId = Number(button.getAttribute("data-student-id"));
+        const selectedStudent = allStudents.find(student => student.id === studentId);
+
+        if (!selectedStudent) return;
+
+        await fillEditModal(selectedStudent);
+        openEditModal();
       });
     });
   }
@@ -453,13 +736,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const sortedRegions = sortRegionsWithNcrFirst(allRegions);
 
       regionSelect.innerHTML = `<option value="">Select region</option>`;
+      editRegionCode.innerHTML = `<option value="">Select region</option>`;
 
       sortedRegions.forEach(region => {
         regionSelect.innerHTML += `<option value="${region.code}">${region.name}</option>`;
+        editRegionCode.innerHTML += `<option value="${region.code}">${region.name}</option>`;
       });
     } catch (error) {
       console.error("Regions error:", error);
       regionSelect.innerHTML = `<option value="">Failed to load regions</option>`;
+      editRegionCode.innerHTML = `<option value="">Failed to load regions</option>`;
     }
   }
 
@@ -488,11 +774,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const cities = await response.json();
 
         citySelect.innerHTML = `<option value="">Select city/municipality</option>`;
-        cities
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .forEach(city => {
-            citySelect.innerHTML += `<option value="${city.code}">${city.name}</option>`;
-          });
+        cities.sort((a, b) => a.name.localeCompare(b.name)).forEach(city => {
+          citySelect.innerHTML += `<option value="${city.code}">${city.name}</option>`;
+        });
       } catch (error) {
         console.error("NCR cities error:", error);
         citySelect.innerHTML = `<option value="">Failed to load cities/municipalities</option>`;
@@ -515,11 +799,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const provinces = await response.json();
 
       provinceSelect.innerHTML = `<option value="">Select province</option>`;
-      provinces
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .forEach(province => {
-          provinceSelect.innerHTML += `<option value="${province.code}">${province.name}</option>`;
-        });
+      provinces.sort((a, b) => a.name.localeCompare(b.name)).forEach(province => {
+        provinceSelect.innerHTML += `<option value="${province.code}">${province.name}</option>`;
+      });
     } catch (error) {
       console.error("Provinces error:", error);
       provinceSelect.innerHTML = `<option value="">Failed to load provinces</option>`;
@@ -532,28 +814,19 @@ document.addEventListener("DOMContentLoaded", () => {
     barangaySelect.innerHTML = `<option value="">Select city/municipality first</option>`;
     barangaySelect.disabled = true;
 
-    if (!provinceCode) {
-      return;
-    }
+    if (!provinceCode) return;
 
     citySelect.disabled = false;
     citySelect.innerHTML = `<option value="">Loading cities/municipalities...</option>`;
 
     try {
       const response = await fetch(`${PSGC_API_BASE_URL}/provinces/${provinceCode}/cities-municipalities/`);
-
-      if (!response.ok) {
-        throw new Error("Failed to load cities/municipalities.");
-      }
-
       const cities = await response.json();
 
       citySelect.innerHTML = `<option value="">Select city/municipality</option>`;
-      cities
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .forEach(city => {
-          citySelect.innerHTML += `<option value="${city.code}">${city.name}</option>`;
-        });
+      cities.sort((a, b) => a.name.localeCompare(b.name)).forEach(city => {
+        citySelect.innerHTML += `<option value="${city.code}">${city.name}</option>`;
+      });
     } catch (error) {
       console.error("Cities error:", error);
       citySelect.innerHTML = `<option value="">Failed to load cities/municipalities</option>`;
@@ -564,28 +837,19 @@ document.addEventListener("DOMContentLoaded", () => {
     barangaySelect.innerHTML = `<option value="">Select city/municipality first</option>`;
     barangaySelect.disabled = true;
 
-    if (!cityCode) {
-      return;
-    }
+    if (!cityCode) return;
 
     barangaySelect.disabled = false;
     barangaySelect.innerHTML = `<option value="">Loading barangays...</option>`;
 
     try {
       const response = await fetch(`${PSGC_API_BASE_URL}/cities-municipalities/${cityCode}/barangays/`);
-
-      if (!response.ok) {
-        throw new Error("Failed to load barangays.");
-      }
-
       const barangays = await response.json();
 
       barangaySelect.innerHTML = `<option value="">Select barangay</option>`;
-      barangays
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .forEach(barangay => {
-          barangaySelect.innerHTML += `<option value="${barangay.code}">${barangay.name}</option>`;
-        });
+      barangays.sort((a, b) => a.name.localeCompare(b.name)).forEach(barangay => {
+        barangaySelect.innerHTML += `<option value="${barangay.code}">${barangay.name}</option>`;
+      });
     } catch (error) {
       console.error("Barangays error:", error);
       barangaySelect.innerHTML = `<option value="">Failed to load barangays</option>`;
@@ -594,7 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function submitStudentForm(event) {
     event.preventDefault();
-    clearFormMessage();
+    clearFormMessage(addStudentMessage);
 
     saveStudentButton.disabled = true;
     saveStudentButton.textContent = "Saving...";
@@ -613,18 +877,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!response.ok) {
         let errorMessage = "Failed to save student.";
-
         try {
           const errorData = await response.json();
           errorMessage = JSON.stringify(errorData);
         } catch {
           errorMessage = `Failed to save student. Status: ${response.status}`;
         }
-
         throw new Error(errorMessage);
       }
 
-      showFormMessage("Student added successfully.", "success");
+      showFormMessage(addStudentMessage, "Student added successfully.", "success");
       await loadStudents();
 
       setTimeout(() => {
@@ -632,10 +894,60 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 800);
     } catch (error) {
       console.error("Add student error:", error);
-      showFormMessage(error.message, "error");
+      showFormMessage(addStudentMessage, error.message, "error");
     } finally {
       saveStudentButton.disabled = false;
       saveStudentButton.textContent = "Save Student";
+    }
+  }
+
+  async function submitEditStudentForm(event) {
+    event.preventDefault();
+    clearFormMessage(editStudentMessage);
+
+    updateStudentButton.disabled = true;
+    updateStudentButton.textContent = "Updating...";
+
+    try {
+      const studentId = editStudentId.value;
+      const formData = new FormData(editStudentForm);
+
+      if (!editPhoto.files.length) {
+        formData.delete("photo");
+      }
+
+      if (editRegionCode.value === "130000000") {
+        formData.set("province_code", "");
+      }
+
+      const response = await fetch(`${API_BASE_URL}/students/${studentId}/`, {
+        method: "PATCH",
+        body: formData
+      });
+
+      if (!response.ok) {
+        let errorMessage = "Failed to update student.";
+        try {
+          const errorData = await response.json();
+          errorMessage = JSON.stringify(errorData);
+        } catch {
+          errorMessage = `Failed to update student. Status: ${response.status}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      showFormMessage(editStudentMessage, "Student updated successfully.", "success");
+      await loadStudents();
+
+      setTimeout(() => {
+        closeEditModal();
+      }, 800);
+    } catch (error) {
+      console.error("Edit student error:", error);
+      showFormMessage(editStudentMessage, error.message, "error");
+    } finally {
+      updateStudentButton.disabled = false;
+      updateStudentButton.textContent = "Update Student";
     }
   }
 
@@ -671,12 +983,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  closeEditStudentModal.addEventListener("click", closeEditModal);
+  cancelEditStudent.addEventListener("click", closeEditModal);
+
+  editStudentModal.addEventListener("click", (event) => {
+    if (event.target === editStudentModal) {
+      closeEditModal();
+    }
+  });
+
   modalCollege.addEventListener("change", () => {
     populateModalDepartments(modalCollege.value);
   });
 
   modalDepartment.addEventListener("change", () => {
     populateModalCourses(modalDepartment.value);
+  });
+
+  editModalCollege.addEventListener("change", () => {
+    populateEditDepartments(editModalCollege.value);
+  });
+
+  editModalDepartment.addEventListener("change", () => {
+    populateEditCourses(editModalDepartment.value);
   });
 
   regionSelect.addEventListener("change", async () => {
@@ -691,7 +1020,24 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadBarangays(citySelect.value);
   });
 
+  editRegionCode.addEventListener("change", async () => {
+    const isNcr = await loadEditCitiesForRegion(editRegionCode.value);
+
+    if (!isNcr && editRegionCode.value) {
+      await loadEditProvinces(editRegionCode.value);
+    }
+  });
+
+  editProvinceCode.addEventListener("change", async () => {
+    await loadEditCitiesFromProvince(editProvinceCode.value);
+  });
+
+  editCityCode.addEventListener("change", async () => {
+    await loadEditBarangays(editCityCode.value);
+  });
+
   addStudentForm.addEventListener("submit", submitStudentForm);
+  editStudentForm.addEventListener("submit", submitEditStudentForm);
 
   loadStudents();
   loadAcademicData();
