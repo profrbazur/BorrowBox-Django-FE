@@ -91,6 +91,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const editBarangayCode = document.getElementById("edit_barangay_code");
   const editProvinceHint = document.getElementById("editProvinceHint");
 
+  const deleteStudentModal = document.getElementById("deleteStudentModal");
+  const closeDeleteStudentModal = document.getElementById("closeDeleteStudentModal");
+  const cancelDeleteStudent = document.getElementById("cancelDeleteStudent");
+  const confirmDeleteStudentButton = document.getElementById("confirmDeleteStudentButton");
+  const deleteStudentId = document.getElementById("delete_student_id");
+  const deleteStudentName = document.getElementById("deleteStudentName");
+  const deleteStudentNumber = document.getElementById("deleteStudentNumber");
+  const deleteStudentMessage = document.getElementById("deleteStudentMessage");
+
   function getInitials(firstName = "", lastName = "") {
     const first = firstName.charAt(0).toUpperCase();
     const last = lastName.charAt(0).toUpperCase();
@@ -169,6 +178,23 @@ document.addEventListener("DOMContentLoaded", () => {
     clearFormMessage(editStudentMessage);
     resetEditAcademicDropdowns();
     resetEditPsgcDropdowns();
+  }
+
+  function openDeleteModal() {
+    deleteStudentModal.classList.remove("hidden");
+    deleteStudentModal.classList.add("flex");
+    document.body.classList.add("overflow-hidden");
+    clearFormMessage(deleteStudentMessage);
+  }
+
+  function closeDeleteModal() {
+    deleteStudentModal.classList.add("hidden");
+    deleteStudentModal.classList.remove("flex");
+    document.body.classList.remove("overflow-hidden");
+    deleteStudentId.value = "";
+    deleteStudentName.textContent = "-";
+    deleteStudentNumber.textContent = "-";
+    clearFormMessage(deleteStudentMessage);
   }
 
   function populateFilters(students) {
@@ -403,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <button class="edit-student-btn p-2 text-slate-400 hover:text-blue-500 transition-colors" title="Edit" data-student-id="${student.id}">
                 <span class="material-symbols-outlined">edit</span>
               </button>
-              <button class="p-2 text-slate-400 hover:text-red-500 transition-colors" title="Delete">
+              <button class="delete-student-btn p-2 text-slate-400 hover:text-red-500 transition-colors" title="Delete" data-student-id="${student.id}">
                 <span class="material-symbols-outlined">delete</span>
               </button>
             </div>
@@ -416,6 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     bindViewButtons();
     bindEditButtons();
+    bindDeleteButtons();
   }
 
   function fillViewModal(student) {
@@ -464,15 +491,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function bindViewButtons() {
-    const viewButtons = document.querySelectorAll(".view-student-btn");
-
-    viewButtons.forEach(button => {
+    document.querySelectorAll(".view-student-btn").forEach(button => {
       button.addEventListener("click", () => {
         const studentId = Number(button.getAttribute("data-student-id"));
         const selectedStudent = allStudents.find(student => student.id === studentId);
-
         if (!selectedStudent) return;
-
         fillViewModal(selectedStudent);
         openViewModal();
       });
@@ -482,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadEditCitiesForRegion(regionCode, selectedCityCode = "") {
     resetEditPsgcDropdowns();
 
-    if (!regionCode) return;
+    if (!regionCode) return false;
 
     if (regionCode === "130000000") {
       editProvinceCode.innerHTML = `<option value="">No province for NCR</option>`;
@@ -513,11 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadEditProvinces(regionCode, selectedProvinceCode = "") {
     resetEditPsgcDropdowns();
 
-    if (!regionCode) return;
-
-    if (regionCode === "130000000") {
-      return;
-    }
+    if (!regionCode || regionCode === "130000000") return;
 
     editProvinceHint.classList.add("hidden");
     editProvinceCode.disabled = false;
@@ -636,17 +655,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function bindEditButtons() {
-    const editButtons = document.querySelectorAll(".edit-student-btn");
-
-    editButtons.forEach(button => {
+    document.querySelectorAll(".edit-student-btn").forEach(button => {
       button.addEventListener("click", async () => {
         const studentId = Number(button.getAttribute("data-student-id"));
         const selectedStudent = allStudents.find(student => student.id === studentId);
-
         if (!selectedStudent) return;
-
         await fillEditModal(selectedStudent);
         openEditModal();
+      });
+    });
+  }
+
+  function fillDeleteModal(student) {
+    deleteStudentId.value = student.id;
+    deleteStudentName.textContent = `${student.last_name}, ${student.first_name}${student.middle_initial ? ` ${student.middle_initial}.` : ""}`;
+    deleteStudentNumber.textContent = `Student Number: ${student.student_number ?? "-"}`;
+  }
+
+  function bindDeleteButtons() {
+    document.querySelectorAll(".delete-student-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const studentId = Number(button.getAttribute("data-student-id"));
+        const selectedStudent = allStudents.find(student => student.id === studentId);
+        if (!selectedStudent) return;
+        fillDeleteModal(selectedStudent);
+        openDeleteModal();
       });
     });
   }
@@ -752,9 +785,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadProvincesOrCitiesFromRegion(regionCode) {
     resetPsgcDropdowns();
 
-    if (!regionCode) {
-      return;
-    }
+    if (!regionCode) return;
 
     if (regionCode === "130000000") {
       provinceSelect.innerHTML = `<option value="">No province for NCR</option>`;
@@ -766,11 +797,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
         const response = await fetch(`${PSGC_API_BASE_URL}/regions/${regionCode}/cities-municipalities/`);
-
-        if (!response.ok) {
-          throw new Error("Failed to load NCR cities/municipalities.");
-        }
-
         const cities = await response.json();
 
         citySelect.innerHTML = `<option value="">Select city/municipality</option>`;
@@ -791,11 +817,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(`${PSGC_API_BASE_URL}/regions/${regionCode}/provinces/`);
-
-      if (!response.ok) {
-        throw new Error("Failed to load provinces.");
-      }
-
       const provinces = await response.json();
 
       provinceSelect.innerHTML = `<option value="">Select province</option>`;
@@ -951,6 +972,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  async function confirmDeleteStudent() {
+    clearFormMessage(deleteStudentMessage);
+    confirmDeleteStudentButton.disabled = true;
+    confirmDeleteStudentButton.textContent = "Deleting...";
+
+    try {
+      const studentId = deleteStudentId.value;
+
+      const response = await fetch(`${API_BASE_URL}/students/${studentId}/delete/`, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        let errorMessage = "Failed to delete student.";
+        try {
+          const errorData = await response.json();
+          errorMessage = JSON.stringify(errorData);
+        } catch {
+          errorMessage = `Failed to delete student. Status: ${response.status}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      showFormMessage(deleteStudentMessage, "Student deleted successfully.", "success");
+      await loadStudents();
+
+      setTimeout(() => {
+        closeDeleteModal();
+      }, 800);
+    } catch (error) {
+      console.error("Delete student error:", error);
+      showFormMessage(deleteStudentMessage, error.message, "error");
+    } finally {
+      confirmDeleteStudentButton.disabled = false;
+      confirmDeleteStudentButton.textContent = "Delete Student";
+    }
+  }
+
   studentSearch.addEventListener("input", applyFilters);
   collegeFilter.addEventListener("change", applyFilters);
   departmentFilter.addEventListener("change", applyFilters);
@@ -992,6 +1051,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  closeDeleteStudentModal.addEventListener("click", closeDeleteModal);
+  cancelDeleteStudent.addEventListener("click", closeDeleteModal);
+  confirmDeleteStudentButton.addEventListener("click", confirmDeleteStudent);
+
+  deleteStudentModal.addEventListener("click", (event) => {
+    if (event.target === deleteStudentModal) {
+      closeDeleteModal();
+    }
+  });
+
   modalCollege.addEventListener("change", () => {
     populateModalDepartments(modalCollege.value);
   });
@@ -1022,7 +1091,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   editRegionCode.addEventListener("change", async () => {
     const isNcr = await loadEditCitiesForRegion(editRegionCode.value);
-
     if (!isNcr && editRegionCode.value) {
       await loadEditProvinces(editRegionCode.value);
     }

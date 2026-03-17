@@ -1,7 +1,12 @@
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+
 document.addEventListener("DOMContentLoaded", function () {
   const html = document.documentElement;
   const themeToggle = document.getElementById("themeToggle");
   const themeIcon = document.getElementById("themeIcon");
+
+  const totalUsersCount = document.getElementById("totalUsersCount");
+  const totalUsersChange = document.getElementById("totalUsersChange");
 
   function updateThemeIcon() {
     if (html.classList.contains("dark")) {
@@ -51,5 +56,42 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   });
-});
 
+  async function loadTotalUsers() {
+    try {
+      const [studentsResponse, employeesResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/students/`),
+        fetch(`${API_BASE_URL}/employees/`)
+      ]);
+
+      if (!studentsResponse.ok || !employeesResponse.ok) {
+        throw new Error("Failed to fetch dashboard totals.");
+      }
+
+      const students = await studentsResponse.json();
+      const employees = await employeesResponse.json();
+
+      const totalUsers = students.length + employees.length;
+
+      if (totalUsersCount) {
+        totalUsersCount.textContent = totalUsers.toLocaleString();
+      }
+
+      if (totalUsersChange) {
+        totalUsersChange.textContent = "Live";
+      }
+    } catch (error) {
+      console.error("Dashboard total users error:", error);
+
+      if (totalUsersCount) {
+        totalUsersCount.textContent = "Error";
+      }
+
+      if (totalUsersChange) {
+        totalUsersChange.textContent = "--";
+      }
+    }
+  }
+
+  loadTotalUsers();
+});
