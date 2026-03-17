@@ -403,6 +403,148 @@
     </div>
   </div>
 
+    <!-- View Student Modal -->
+  <div id="viewStudentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
+        <div>
+          <h3 class="text-lg font-bold">View Student</h3>
+          <p class="text-sm text-slate-500">Student details and academic information.</p>
+        </div>
+        <button id="closeViewStudentModal" class="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4">
+          <div id="viewStudentPhotoWrapper" class="h-20 w-20 rounded-full bg-primary/10 text-primary flex items-center justify-center text-2xl font-bold overflow-hidden">
+            --
+          </div>
+
+          <div>
+            <h4 id="viewFullName" class="text-xl font-bold">-</h4>
+            <p id="viewStudentNumber" class="text-sm text-slate-500">-</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <span id="viewGenderBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">-</span>
+              <span id="viewStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">-</span>
+              <span id="viewRoleBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h5 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Personal Information</h5>
+
+            <div>
+              <p class="text-xs text-slate-500">First Name</p>
+              <p id="viewFirstName" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Last Name</p>
+              <p id="viewLastName" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Middle Initial</p>
+              <p id="viewMiddleInitial" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Birthdate</p>
+              <p id="viewBirthdate" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Gender</p>
+              <p id="viewGenderText" class="text-sm font-medium">-</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h5 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Academic Information</h5>
+
+            <div>
+              <p class="text-xs text-slate-500">College</p>
+              <p id="viewCollege" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Department</p>
+              <p id="viewDepartment" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Course</p>
+              <p id="viewCourse" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Role</p>
+              <p id="viewRoleText" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Status</p>
+              <p id="viewStatusText" class="text-sm font-medium">-</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h5 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Contact Information</h5>
+
+            <div>
+              <p class="text-xs text-slate-500">Email</p>
+              <p id="viewEmail" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Phone</p>
+              <p id="viewPhone" class="text-sm font-medium">-</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h5 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Address Information</h5>
+
+            <div>
+              <p class="text-xs text-slate-500">Region Code</p>
+              <p id="viewRegionCode" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Province Code</p>
+              <p id="viewProvinceCode" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">City/Municipality Code</p>
+              <p id="viewCityCode" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Barangay Code</p>
+              <p id="viewBarangayCode" class="text-sm font-medium">-</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Street Address</p>
+              <p id="viewStreetAddress" class="text-sm font-medium">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end border-t border-slate-200 dark:border-slate-800 pt-4">
+          <button id="viewStudentDoneButton" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/admindashboard.js"></script>
   <script src="js/students.js"></script>
 </body>

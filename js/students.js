@@ -34,6 +34,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const barangaySelect = document.getElementById("barangay_code");
   const provinceHint = document.getElementById("provinceHint");
 
+  const viewStudentModal = document.getElementById("viewStudentModal");
+  const closeViewStudentModal = document.getElementById("closeViewStudentModal");
+  const viewStudentDoneButton = document.getElementById("viewStudentDoneButton");
+
+  const viewStudentPhotoWrapper = document.getElementById("viewStudentPhotoWrapper");
+  const viewFullName = document.getElementById("viewFullName");
+  const viewStudentNumber = document.getElementById("viewStudentNumber");
+  const viewGenderBadge = document.getElementById("viewGenderBadge");
+  const viewStatusBadge = document.getElementById("viewStatusBadge");
+  const viewRoleBadge = document.getElementById("viewRoleBadge");
+
+  const viewFirstName = document.getElementById("viewFirstName");
+  const viewLastName = document.getElementById("viewLastName");
+  const viewMiddleInitial = document.getElementById("viewMiddleInitial");
+  const viewBirthdate = document.getElementById("viewBirthdate");
+  const viewGenderText = document.getElementById("viewGenderText");
+
+  const viewCollege = document.getElementById("viewCollege");
+  const viewDepartment = document.getElementById("viewDepartment");
+  const viewCourse = document.getElementById("viewCourse");
+  const viewRoleText = document.getElementById("viewRoleText");
+  const viewStatusText = document.getElementById("viewStatusText");
+
+  const viewEmail = document.getElementById("viewEmail");
+  const viewPhone = document.getElementById("viewPhone");
+
+  const viewRegionCode = document.getElementById("viewRegionCode");
+  const viewProvinceCode = document.getElementById("viewProvinceCode");
+  const viewCityCode = document.getElementById("viewCityCode");
+  const viewBarangayCode = document.getElementById("viewBarangayCode");
+  const viewStreetAddress = document.getElementById("viewStreetAddress");
+
   function getInitials(firstName = "", lastName = "") {
     const first = firstName.charAt(0).toUpperCase();
     const last = lastName.charAt(0).toUpperCase();
@@ -83,6 +115,18 @@ document.addEventListener("DOMContentLoaded", () => {
     clearFormMessage();
     resetAcademicDropdowns();
     resetPsgcDropdowns();
+  }
+
+  function openViewModal() {
+    viewStudentModal.classList.remove("hidden");
+    viewStudentModal.classList.add("flex");
+    document.body.classList.add("overflow-hidden");
+  }
+
+  function closeViewModal() {
+    viewStudentModal.classList.add("hidden");
+    viewStudentModal.classList.remove("flex");
+    document.body.classList.remove("overflow-hidden");
   }
 
   function populateFilters(students) {
@@ -243,7 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <td class="px-6 py-4 text-right">
             <div class="flex justify-end gap-2">
-              <button class="p-2 text-slate-400 hover:text-primary transition-colors" title="View">
+              <button class="view-student-btn p-2 text-slate-400 hover:text-primary transition-colors" title="View" data-student-id="${student.id}">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
               <button class="p-2 text-slate-400 hover:text-blue-500 transition-colors" title="Edit">
@@ -259,6 +303,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     studentsSummary.innerHTML = `Showing <span class="font-semibold">${students.length}</span> student${students.length > 1 ? "s" : ""}`;
+
+    bindViewButtons();
+  }
+
+  function fillViewModal(student) {
+    const fullName = `${student.last_name}, ${student.first_name}${student.middle_initial ? ` ${student.middle_initial}.` : ""}`;
+
+    viewFullName.textContent = fullName;
+    viewStudentNumber.textContent = `Student Number: ${student.student_number ?? "-"}`;
+
+    viewFirstName.textContent = student.first_name ?? "-";
+    viewLastName.textContent = student.last_name ?? "-";
+    viewMiddleInitial.textContent = student.middle_initial ?? "-";
+    viewBirthdate.textContent = student.birthdate ?? "-";
+    viewGenderText.textContent = student.gender ?? "-";
+
+    viewCollege.textContent = student.college_name ?? "-";
+    viewDepartment.textContent = student.department_name ?? "-";
+    viewCourse.textContent = student.course_name ?? "-";
+    viewRoleText.textContent = student.role_name ?? "-";
+    viewStatusText.textContent = student.status_name ?? "-";
+
+    viewEmail.textContent = student.email ?? "-";
+    viewPhone.textContent = student.phone ?? "-";
+
+    viewRegionCode.textContent = student.region_code ?? "-";
+    viewProvinceCode.textContent = student.province_code || "No province / N/A";
+    viewCityCode.textContent = student.city_municipality_code ?? "-";
+    viewBarangayCode.textContent = student.barangay_code ?? "-";
+    viewStreetAddress.textContent = student.street_address ?? "-";
+
+    viewGenderBadge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getGenderBadge(student.gender)}`;
+    viewGenderBadge.textContent = student.gender ?? "-";
+
+    viewStatusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700";
+    viewStatusBadge.textContent = student.status_name ?? "-";
+
+    viewRoleBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary";
+    viewRoleBadge.textContent = student.role_name ?? "-";
+
+    if (student.photo) {
+      viewStudentPhotoWrapper.innerHTML = `
+        <img src="${student.photo}" alt="${student.first_name} ${student.last_name}" class="h-full w-full object-cover" />
+      `;
+    } else {
+      viewStudentPhotoWrapper.innerHTML = getInitials(student.first_name, student.last_name);
+    }
+  }
+
+  function bindViewButtons() {
+    const viewButtons = document.querySelectorAll(".view-student-btn");
+
+    viewButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const studentId = Number(button.getAttribute("data-student-id"));
+        const selectedStudent = allStudents.find(student => student.id === studentId);
+
+        if (!selectedStudent) return;
+
+        fillViewModal(selectedStudent);
+        openViewModal();
+      });
+    });
   }
 
   function applyFilters() {
@@ -552,6 +659,15 @@ document.addEventListener("DOMContentLoaded", () => {
   addStudentModal.addEventListener("click", (event) => {
     if (event.target === addStudentModal) {
       closeModal();
+    }
+  });
+
+  closeViewStudentModal.addEventListener("click", closeViewModal);
+  viewStudentDoneButton.addEventListener("click", closeViewModal);
+
+  viewStudentModal.addEventListener("click", (event) => {
+    if (event.target === viewStudentModal) {
+      closeViewModal();
     }
   });
 
