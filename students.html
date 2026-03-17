@@ -52,7 +52,6 @@
 
 <body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
   <div class="relative flex min-h-screen w-full flex-col">
-    <!-- Top Navbar -->
     <header class="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6">
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2 text-primary">
@@ -91,7 +90,6 @@
     </header>
 
     <div class="flex flex-1 overflow-hidden">
-      <!-- Sidebar -->
       <aside class="hidden lg:flex w-72 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark p-4 overflow-y-auto">
         <nav class="space-y-1">
           <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">General</p>
@@ -181,9 +179,7 @@
         </div>
       </aside>
 
-      <!-- Main Content -->
       <main class="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
-        <!-- Search + Action -->
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div class="relative w-full xl:max-w-md">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
@@ -196,14 +192,13 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <button class="bg-primary hover:bg-primary/90 text-white px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-sm">
+            <button id="openAddStudentModal" class="bg-primary hover:bg-primary/90 text-white px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-sm">
               <span class="material-symbols-outlined text-lg">person_add</span>
               <span>Add Student</span>
             </button>
           </div>
         </div>
 
-        <!-- Title + Filters -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-black tracking-tight">Students Directory</h2>
@@ -233,7 +228,6 @@
           </div>
         </div>
 
-        <!-- Table Card -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -254,7 +248,6 @@
             </table>
           </div>
 
-          <!-- Footer -->
           <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p id="studentsSummary" class="text-sm text-slate-500">
               Showing <span class="font-semibold">0</span> students
@@ -272,6 +265,141 @@
           </div>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="addStudentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="w-full max-w-5xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
+        <div>
+          <h3 class="text-lg font-bold">Add Student</h3>
+          <p class="text-sm text-slate-500">Fill in the student information below.</p>
+        </div>
+        <button id="closeAddStudentModal" class="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="addStudentForm" class="p-6 space-y-6" enctype="multipart/form-data">
+        <div id="addStudentMessage" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div>
+            <label class="mb-2 block text-sm font-medium">Student Number *</label>
+            <input id="student_number" name="student_number" type="text" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Last Name *</label>
+            <input id="last_name" name="last_name" type="text" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">First Name *</label>
+            <input id="first_name" name="first_name" type="text" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Middle Initial</label>
+            <input id="middle_initial" name="middle_initial" type="text" maxlength="10" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Birthdate</label>
+            <input id="birthdate" name="birthdate" type="date" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Gender *</label>
+            <select id="gender" name="gender" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">College *</label>
+            <select id="modalCollege" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="">Loading colleges...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Department *</label>
+            <select id="modalDepartment" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled>
+              <option value="">Select college first</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Course *</label>
+            <select id="course" name="course" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled>
+              <option value="">Select department first</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Email</label>
+            <input id="email" name="email" type="email" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Phone</label>
+            <input id="phone" name="phone" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Photo</label>
+            <input id="photo" name="photo" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Region *</label>
+            <select id="region_code" name="region_code" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="">Loading regions...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Province</label>
+            <select id="province_code" name="province_code" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled>
+              <option value="">Select region first</option>
+            </select>
+            <p id="provinceHint" class="mt-1 hidden text-xs text-amber-500">No province for NCR. Please proceed to City/Municipality.</p>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">City / Municipality *</label>
+            <select id="city_municipality_code" name="city_municipality_code" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled>
+              <option value="">Select region or province first</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-2 block text-sm font-medium">Barangay *</label>
+            <select id="barangay_code" name="barangay_code" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled>
+              <option value="">Select city/municipality first</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 xl:col-span-2">
+            <label class="mb-2 block text-sm font-medium">Street Address</label>
+            <input id="street_address" name="street_address" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+          <button type="button" id="cancelAddStudent" class="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+            Cancel
+          </button>
+          <button type="submit" id="saveStudentButton" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">
+            Save Student
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
